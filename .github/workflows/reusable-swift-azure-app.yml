@@ -90,7 +90,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compile and test
-        run: swift test --num-workers 1
+        run: swift test --parallel --num-workers 1
 
   container-build:
     if: github.event_name == 'pull_request'
