@@ -1,0 +1,36 @@
+# Compile, test, and on a pull request build a local image.
+# This file does not request an OIDC token, so a pull request can call it.
+# Publish and deploy stay in reusable-swift-azure-app.yml.
+name: Swift test
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    container:
+      image: swift:6.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test
+        run: swift test --parallel --num-workers 1
+
+  container-build:
+    if: github.event_name == 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image without logging in or pushing
+        run: docker build --pull -t "local/app:${GITHUB_SHA}" .
