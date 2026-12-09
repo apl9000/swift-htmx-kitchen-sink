@@ -16,7 +16,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/reusable-swift-test.yml
   app:
+    needs: test
     uses: ./.github/workflows/reusable-swift-azure-app.yml
     with:
       azure_deploy_enabled: ${{ vars.AZURE_DEPLOY_ENABLED }}
